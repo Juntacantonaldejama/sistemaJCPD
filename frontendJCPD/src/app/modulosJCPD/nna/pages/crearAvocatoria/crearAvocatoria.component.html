@@ -1,0 +1,529 @@
+<!-- Initial Loading State -->
+@if (initialLoading) {
+  <div class="w-full flex flex-col items-center justify-center py-20 bg-gray-50 rounded-lg">
+    <!-- Spinner -->
+    <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-6"></div>
+    <p class="text-gray-600 text-xl font-medium">Inicializando avocatoria...</p>
+    <p class="text-gray-500 text-sm mt-2">Cargando datos de la denuncia y configuraciones</p>
+  </div>
+} @else {
+  <!-- Transparent Loading Overlay for Save/Update/PDF -->
+  @if (loading) {
+    <div class="fixed inset-0 bg-white bg-opacity-70 backdrop-blur-md flex items-center justify-center z-50 transition-all duration-300">
+      <div class="bg-white bg-opacity-95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 p-8 flex flex-col items-center space-y-4 max-w-sm mx-4">
+        <!-- Spinner -->
+        <div class="animate-spin rounded-full h-12 w-12 border-b-3 border-blue-600"></div>
+        <!-- Loading text -->
+        <div class="text-center">
+          <h3 class="text-lg font-semibold text-gray-800 mb-1">
+            {{ editMode && isEditAvocatoriaActivate ? 'Actualizando avocatoria' : 'Guardando avocatoria' }}
+          </h3>
+          <p class="text-sm text-gray-600">Por favor espere...</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Overlay transparente para PDF -->
+  @if (pdfLoading) {
+    <div class="fixed inset-0 z-50"
+         style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+      <div class="flex items-center justify-center h-full">
+        <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+          <div class="flex flex-col items-center space-y-3">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+            <p class="text-sm font-medium text-gray-700">Generando PDF...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Content -->
+  <div class="pl-2 py-2 mb-1 flex items-center gap-2">
+  <a
+    [routerLink]="[`../../../fases/${idDenuncia}`]"
+
+      class=" px-3 py-1 font-medium rounded-xl  text-base text-left leading-tight transition-colors duration-200 flex items-center justify-center bg-gray-500 text-white hover:bg-gray-600  focus:ring-2 focus:ring-gray-500"
+    >
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"  class=" size-5 ">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+        </svg>
+
+    </a>
+  <h3 class="text-2xl font-bold">Avocatoria</h3>
+
+</div>
+
+<hr class="border-yellow-300 border-1" />
+<!--seccion de indicador de tramite-->
+<app-card-Form>
+  <div class="flex items-center justify-between mb-3">
+    <h1 class="text-2xl font-bold">
+      Trámite administrativo:
+      <span class="text-xl text-gray-500"
+        >#{{ denunciaAvocatoria?.codigoTramite }}</span
+      >
+    </h1>
+  </div>
+  <h1 class="text-2xl font-bold">
+    Niños:
+    <span class="text-xl text-gray-500">
+      <ng-container
+        *ngFor="let af of denunciaAvocatoria?.afectados; let i = index"
+      >
+        {{ af.nombres }} {{ af.apellidos }} ({{ af.edad }} años)<span
+          *ngIf="i < denunciaAvocatoria?.afectados.length - 1"
+          >,
+        </span>
+      </ng-container>
+    </span>
+  </h1>
+</app-card-Form>
+
+<!--tabs-->
+<app-nav-formulario
+  [tabs]="tabsConfig"
+  [actions]="actionsConfig"
+  [currentTab]="currentTab"
+  (tabChanged)="cambiarTab($event)"
+  (actionClicked)="handleActionButton($event)"
+></app-nav-formulario>
+<form
+  [formGroup]="avocatoriaForm"
+  id="mainSectionAvocatoria"
+  class="bg-gray-50 b p-4 shadow-lg border-t-1 border-t-blue-300 overflow-y-scroll h-[calc(100vh-8rem)]"
+  #formContainer
+
+>
+  <!--avocatoria inicial-->
+  <app-card-Form
+    [titulo]="'Avocatoria'"
+    [hidden]="currentTab != 0"
+    id="detalles"
+    [class]="((existeNotificacion && !isEditAvocatoriaActivate) || (!isEditAvocatoriaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')"
+  >
+  <div class="bg-white rounded-xl shadow-md p-4 border  ">
+    <p class="leading-loose text-base text-justify">
+      En el cantón
+      <span class="font-bold inline-block">
+        {{ denunciaAvocatoria?.canton || "—" }}
+      </span>
+      a los
+      <span class="font-bold inline-block">
+        {{
+          fechaHoraActual ? (fechaHoraActual | date : "dd" : "" : "es") : "00"
+        }}
+      </span>
+      días del mes de
+      <span class="font-bold inline-block">
+        {{
+          fechaHoraActual ? (fechaHoraActual | date : "MMMM" : "" : "es") : "—"
+        }}
+      </span>
+      del año
+      <span class="font-bold inline-block">
+        {{
+          fechaHoraActual
+            ? (fechaHoraActual | date : "yyyy" : "" : "es")
+            : "----"
+        }}
+      </span>
+      siendo las
+      <span class="font-bold inline-block">
+        {{
+          fechaHoraActual ? (fechaHoraActual | date : "HH" : "" : "es") : "00"
+        }}
+      </span>
+      horas con
+      <span class="font-bold inline-block">
+        {{
+          fechaHoraActual ? (fechaHoraActual | date : "mm" : "" : "es") : "00"
+        }} </span
+      >,
+    </p>
+    <div>
+
+
+      <app-inputs
+    label="en uso de las atribuciones que le confieren"
+    type="text"
+    placeholder="Ingrese articulos"
+    [formGroup]="avocatoriaForm"
+    [control]="$any(avocatoriaForm.get('articulo')!)"
+    >
+
+    <!-- Mensajes de error personalizados -->
+    <span *ngIf="avocatoriaForm.get('articulo')?.errors?.['required']">campo requerido</span>
+
+  </app-inputs>
+    </div>
+    <p class="leading-loose text-base">
+      AVOCA CONOCIMIENTO de <span>{{ denunciaAvocatoria?.tipoDenuncia }}</span
+      >: <span class="font-bold">{{ denunciaAvocatoria?.codigoTramite }}</span
+      >,recibido en este organismo con fecha
+      <span class="font-bold">{{
+        denunciaAvocatoria?.fechaCreado | date : "dd/MM/yyyy"
+      }}</span
+      >. por
+      <span class="font-bold"
+        >{{ denunciaAvocatoria?.denunciante?.[0]?.nombres }}
+        {{ denunciaAvocatoria?.denunciante?.[0]?.apellidos }}</span
+      >. En contra de
+      <span class="font-bold"
+        >{{ denunciaAvocatoria?.denunciados?.[0]?.nombres }}
+        {{ denunciaAvocatoria?.denunciados?.[0]?.apellidos }}</span
+      >. quien hace conocer los hechos
+    </p>
+    <p class="leading-loose text-base text-justify"></p>
+    <div class="p-1 border-1 rounded-lg border-blue-200 bg-gray-100 font-bold">
+      <p class="leading-loose text-base text-justify">
+        {{ denunciaAvocatoria?.descripcion_hechos }}
+      </p>
+    </div>
+    <p class="leading-loose text-base text-justify">
+      Lo que se constituye una vulneración:
+    </p>
+    <div class="p-1 border-1 rounded-lg border-blue-200 bg-gray-100 font-bold">
+      <ng-container *ngFor="let af of denunciaAvocatoria?.afectados">
+        <div class="leading-relaxed text-base text-justify">
+          <span class="text-blue-700"
+            >{{ af.nombres }} {{ af.apellidos }}:</span
+          >
+          <ng-container
+            *ngIf="af.vulneraciones?.length > 0; else sinVulneraciones"
+          >
+            <div class="">
+              <ng-container *ngFor="let v of af.vulneraciones">
+                <div class="">- {{ v.vulneracion }}</div>
+              </ng-container>
+            </div>
+          </ng-container>
+          <ng-template #sinVulneraciones>
+            <span class="text-gray-500">Sin vulneraciones registradas</span>
+          </ng-template>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  </app-card-Form>
+
+  <app-card-Form
+    [titulo]="'Resoluciones'"
+    [hidden]="currentTab != 1"
+    id="resoluciones"
+    [class]="((existeNotificacion && !isEditAvocatoriaActivate) || (!isEditAvocatoriaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')"
+  >
+    <div>
+      <div
+        *ngIf="
+          avocatoriaForm.get('disposiciones')?.invalid &&
+          avocatoriaForm.get('disposiciones')?.touched
+        "
+        class="text-red-500 text-sm mt-1"
+      >
+        <span *ngIf="avocatoriaForm.get('disposiciones')?.errors?.['required']"
+          >el campo es requerido</span
+        >
+      </div>
+      <quill-editor
+        [modules]="modules"
+        formControlName="disposiciones"
+        class="w-full h-50"
+        [ngClass]="{
+          ' border-1 border-red-500':
+            avocatoriaForm.get('disposiciones')?.invalid &&
+            avocatoriaForm.get('disposiciones')?.touched
+        }"
+      >
+      </quill-editor>
+    </div>
+  </app-card-Form>
+
+  <!---ASIGNAR MEDIDAS-------------------------------------->
+
+  <app-card-Form [titulo]="'Medidas'" [hidden]="currentTab != 2" id="medidas"[class]="((existeNotificacion && !isEditAvocatoriaActivate) || (!isEditAvocatoriaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')">
+    <!-- Formulario para agregar medida -------->
+    <form [formGroup]="medidasEmergentesForm" class="bg-white rounded-xl shadow-md p-4 border  ">
+      <p>Así mismo se disponen las medidas de protección:</p>
+      <!-- Selector de afectados ----------->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="h-full">
+          <label for="afectados" class="block text-sm font-medium text-gray-700"
+            >Seleccionar afectado</label
+          >
+          <select
+            (change)="onAfectadoSeleccionado($event)"
+            id="afectados"
+            formControlName="idAfectado"
+            class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none"
+            [ngClass]="{
+              ' border-1 border-red-500':
+                medidasEmergentesForm.get('idAfectado')?.invalid &&
+                medidasEmergentesForm.get('idAfectado')?.touched
+            }"
+          >
+            <option value="" disabled selected hidden>Seleccione...</option>
+            @for (item of afectados; track $index) {
+            <option [value]="item.id">{{ item.nombres }}</option>
+            }
+          </select>
+          <div
+            *ngIf="
+              medidasEmergentesForm.get('idAfectado')?.invalid &&
+              medidasEmergentesForm.get('idAfectado')?.touched
+            "
+            class="text-red-500 text-sm mt-1"
+          >
+            <span
+              *ngIf="medidasEmergentesForm.get('idAfectado')?.errors?.['required']"
+              >Debe seleccionar un afectado</span
+            >
+          </div>
+          <!-- Selector de medidas -------->
+          <div>
+            <label
+              for="medida"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              medida</label
+            >
+            <input
+              type="text"
+              [readonly]="true"
+              formControlName="medida"
+              id="medida"
+              name="medida"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="medida"
+              [ngClass]="{
+                ' border-1 border-red-500':
+                  medidasEmergentesForm.get('idAfectado')?.invalid &&
+                  medidasEmergentesForm.get('idAfectado')?.touched
+              }"
+            />
+            <div
+              *ngIf="
+                medidasEmergentesForm.get('idMedida')?.invalid &&
+                medidasEmergentesForm.get('idMedida')?.touched
+              "
+              class="text-red-500 text-sm mt-1"
+            >
+              <span
+                *ngIf="medidasEmergentesForm.get('idMedida')?.errors?.['required']"
+                >Debe seleccionar una medida</span
+              >
+            </div>
+          </div>
+          <!--  PERIodo -------->
+          <div>
+            <label
+              for="periodo"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Por periodo</label
+            >
+            <input
+              type="text"
+              formControlName="periodo"
+              id="periodo"
+              name="periodo"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="Ej: Julio - Septiembre"
+              [ngClass]="{
+                ' border-1 border-red-500':
+                  medidasEmergentesForm.get('periodo')?.invalid &&
+                  medidasEmergentesForm.get('periodo')?.touched
+              }"
+            />
+
+            <div
+              *ngIf="
+                medidasEmergentesForm.get('idMedida')?.invalid &&
+                medidasEmergentesForm.get('idMedida')?.touched
+              "
+              class="text-red-500 text-sm mt-1"
+            >
+              <span
+                *ngIf="medidasEmergentesForm.get('periodo')?.errors?.['required']"
+                >Debe introducir el periodo</span
+              >
+            </div>
+          </div>
+          <!-- observaciones -------->
+          <div>
+            <label
+              for="observaciones"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Observaciones</label
+            >
+            <textarea
+              id="observaciones"
+              formControlName="observaciones"
+              name="observaciones"
+              rows="3"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="Escriba sus observaciones..."
+              [ngClass]="{
+                ' border-1 border-red-500':
+                  medidasEmergentesForm.get('periodo')?.invalid &&
+                  medidasEmergentesForm.get('periodo')?.touched
+              }"
+            ></textarea>
+            <div
+              *ngIf="
+                medidasEmergentesForm.get('observaciones')?.invalid &&
+                medidasEmergentesForm.get('observaciones')?.touched
+              "
+              class="text-red-500 text-sm mt-1"
+            >
+              <span
+                *ngIf="medidasEmergentesForm.get('observaciones')?.errors?.['required']"
+                >Debe introducir observaciones</span
+              >
+            </div>
+          </div>
+        </div>
+        <!-- Lista de medidas con filtro por cuerpo legal -->
+        <div class="flex col-span-2 mt-4 gap-2 h-60 flex-col">
+
+          <!-- Selector de Cuerpo Legal para filtro -->
+          <div class="flex items-center gap-2 mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-500 flex-shrink-0">
+              <path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z" />
+            </svg>
+
+            <select
+              formControlName="cuerpoLegalFiltro"
+              class="flex-1 text-sm py-1.5 px-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none"
+            >
+              <option value="">Todos los cuerpos legales</option>
+              <option *ngFor="let cuerpoLegal of cuerposLegalesDisponibles" [value]="cuerpoLegal">
+                {{ cuerpoLegal }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Información del filtro activo -->
+          <div *ngIf="medidasEmergentesForm.get('cuerpoLegalFiltro')?.value" class="mb-3 p-2 bg-blue-50 rounded-lg">
+            <p class="text-xs text-blue-600">
+              <i class="fas fa-filter"></i>
+              Mostrando medidas de:
+              <strong>{{ getNombreCuerpoLegalSeleccionado() }}</strong>
+            </p>
+          </div>
+
+          <!-- Lista de medidas filtradas -->
+          <div class="bg-white ring-1 ring-blue-200 rounded-lg shadow-md pt-0 p-1 overflow-auto flex-1">
+            <h3 class="bg-white sticky top-0 text-lg font-semibold text-gray-800 mb-1 h-8">
+              Medidas Disponibles
+            </h3>
+
+            <div class="space-y-3" *ngIf="medidasFiltradas.length > 0; else noMedidas">
+              <div
+                *ngFor="let medida of medidasFiltradas"
+                class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 cursor-pointer flex items-start"
+              >
+                <div class="flex items-center h-5">
+                  <input
+                    type="radio"
+                    [value]="medida.id"
+                    [formControlName]="'idMedida'"
+                    [id]="'medida-' + medida.id"
+                    class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
+                </div>
+                <div class="ml-3">
+                  <label
+                    [for]="'medida-' + medida.id"
+                    class="text-sm text-gray-700 cursor-pointer"
+                  >
+                    <strong>{{ medida.medida }}</strong>
+                    <br>
+                    <small class="text-gray-500">{{ medida.cuerpoLegal }}</small>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noMedidas>
+              <div class="text-center py-4 text-gray-500">
+                <p>No hay medidas disponibles para el filtro seleccionado</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <app-button-submit
+          type="button"
+          [label]="editMediasMode ? (loadingMedida ? 'Actualizando...' : 'Actualizar') : (loadingMedida ? 'Agregando...' : 'Agregar')"
+          color="submit"
+          icon="plus"
+          (clicked)="editMediasMode ? actualizarMedida() : agregarMedida(medidasEmergentesForm)"
+          [disabled]="isBotonDesactivated || loadingMedida"
+          [loading]="loadingMedida"
+        >
+
+        </app-button-submit>
+      </div>
+    </form>
+   <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-500 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Medidas registradas</h3>
+      <app-tablaEdit
+        [encabezados]="['ID', 'Medida ', 'Periodo', 'Observaciones']"
+        [columnas]="['idMedida', 'medida', 'periodo', 'observaciones']"
+        [datos]="medidasEmergentesArray"
+        [acciones]="true"
+        [mostrarEditar]="true"
+        [eliminar]="eliminarMedida.bind(this)"
+        [editar]="SeleccionarParaEditarMedida.bind(this)"
+        [isLoading]="loadingTablaMedidas"
+      ></app-tablaEdit>
+    </div>
+  </app-card-Form>
+  <!--VISTA PREVIA PDF-->
+  <!-- Sección PDF con loading -->
+  <div [hidden]="currentTab !== 3" class="pdf-section">
+    @if (pdfLoading) {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-yellow-600"></div>
+        <p class="mt-4 text-lg font-medium text-gray-600">Generando PDF...</p>
+      </div>
+    } @else if (pdfError) {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto text-center">
+          <svg class="w-12 h-12 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <h3 class="text-lg font-semibold text-red-800 mb-2">Error al generar PDF</h3>
+          <p class="text-red-600 mb-4">{{ pdfError }}</p>
+          <button (click)="generarPdf()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    } @else if (pdfSrc) {
+      <div class="pdf-container">
+        <iframe [src]="pdfSrc" width="100%" height="500px"></iframe>
+      </div>
+    } @else {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="text-center text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <p class="text-lg font-medium">No hay PDF disponible</p>
+          <p class="text-sm mt-2">Genera el PDF para visualizar el documento</p>
+          @if (!editMode) {
+            <p class="text-sm text-gray-500 mt-2">
+              Debe guardar la avocatoria primero para poder generar el PDF.
+            </p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</form>
+
+}

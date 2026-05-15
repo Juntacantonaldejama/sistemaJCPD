@@ -1,0 +1,54 @@
+<div class="min-h-screen bg-gray-50 p-6">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Título -->
+    <h1 class="text-3xl font-bold text-gray-800 mb-1">🧪 Reporte de Audiencias de Pruebas</h1>
+    <p class="text-gray-600 mb-6">Cantidad de audiencias programadas y su origen</p>
+
+    <!-- Filtro por fechas -->
+     <!-- 🔍 Filtro por fechas -->
+   <app-filtro class=" flex flex-col md:flex-row "
+     [filtroForm]="filtroForm"
+     [filtrar]="filtrar.bind(this)">
+   </app-filtro>
+
+    <!-- Tarjetas resumen de audiencias -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+      <!-- Audiencias Totales -->
+      <div class="bg-white p-6 rounded-xl shadow border-l-4 border-blue-600 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-700">Audiencias Totales</h2>
+          <p class="text-sm text-gray-500">Programadas en el sistema</p>
+        </div>
+        <div class="text-blue-600 text-4xl font-bold">
+          {{audiencias?.total || 0}}
+        </div>
+      </div>
+
+      <!-- Audiencias por denuncia de oficio -->
+      <div class="bg-white p-6 rounded-xl shadow border-l-4 border-indigo-500 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-700">Denuncias de Oficio</h2>
+          <p class="text-sm text-gray-500">Audiencias relacionadas</p>
+        </div>
+        <div class="text-indigo-600 text-4xl font-bold">
+          {{audiencias?.oficio || 0}}
+        </div>
+      </div>
+
+      <!-- Audiencias por denuncia externa -->
+      <div class="bg-white p-6 rounded-xl shadow border-l-4 border-rose-500 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-700">Denuncias Externas</h2>
+          <p class="text-sm text-gray-500">Audiencias relacionadas</p>
+        </div>
+        <div class="text-rose-600 text-4xl font-bold">
+          {{audiencias?.externa || 0}}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

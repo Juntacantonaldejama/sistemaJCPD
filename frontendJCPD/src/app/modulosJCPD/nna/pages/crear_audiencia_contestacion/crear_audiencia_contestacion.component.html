@@ -1,0 +1,479 @@
+<!-- Loader de carga inicial -->
+@if (initialLoading) {
+  <div class="w-full flex flex-col items-center justify-center py-20 bg-gray-50 rounded-lg">
+    <!-- Spinner -->
+    <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-6"></div>
+    <p class="text-gray-600 text-xl font-medium">Inicializando audiencia de contestación...</p>
+    <p class="text-gray-500 text-sm mt-2">Cargando datos </p>
+  </div>
+}
+
+@if (!initialLoading) {
+  <!-- Overlay transparente para PDF -->
+  @if (pdfLoading) {
+    <div class="fixed inset-0 z-50"
+         style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+      <div class="flex items-center justify-center h-full">
+        <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+          <div class="flex flex-col items-center space-y-3">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+            <p class="text-sm font-medium text-gray-700">Generando PDF...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Overlay transparente para operaciones principales -->
+  @if (loading) {
+    <div class="fixed inset-0 z-50"
+         style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+      <div class="flex items-center justify-center h-full">
+        <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+          <div class="flex flex-col items-center space-y-3">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+            <p class="text-sm font-medium text-gray-700">{{ loadingMessage }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="pl-2 py-2 mb-1 flex items-center gap-2">
+    <a
+      [routerLink]="[`../../../fases/${denunciaId}`]"
+      class=" px-3 py-1 font-medium rounded-xl  text-base text-left leading-tight transition-colors duration-200 flex items-center justify-center bg-gray-500 text-white hover:bg-gray-600  focus:ring-2 focus:ring-gray-500"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"  class=" size-5 ">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+      </svg>
+    </a>
+    <h3 class="text-2xl font-bold">Audiencia de contestación</h3>
+  </div>
+  <hr class="border-yellow-300 border-1" />
+
+   <!--tabs----------------->
+     <app-nav-formulario
+    [tabs]="tabsConfig"
+    [actions]="actionsConfig"
+    [currentTab]="currentTab"
+    (tabChanged)="cambiarTab($event)"
+    (actionClicked)="handleAction($event)"
+  ></app-nav-formulario>
+
+  <form [formGroup]="audienciaForm" class="bg-gray-50 b p-4 shadow-lg border-t-1 border-t-blue-300 overflow-y-scroll h-[calc(100vh-8rem)]" >
+  <!-- inicio de audiencia -->
+       <app-card-Form [titulo]="'Instalacion'" [hidden]="currentTab!=0" [class]="((existeAudienciaPrueba && !isEditAudienciaActivate ) || (!isEditAudienciaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')">
+        <div class="bg-white rounded-xl shadow-md p-4 border  ">
+         <div class="grid grid-cols-3 md:grid-cols-3 gap-6 mb-4">
+        <!-- Fecha -->
+          <app-inputs
+    label="Fecha"
+    type="date"
+    placeholder="Ingrese la fecha"
+    [formGroup]="audienciaForm"
+    [control]="$any(audienciaForm.get('fecha')!)"
+    >
+
+    <!-- Mensajes de error personalizados -->
+
+      <span *ngIf="audienciaForm.get('fecha')?.errors?.['required'] && audienciaForm.get('fecha')?.touched">La fecha es requerida</span>
+
+
+  </app-inputs>
+
+
+    <!-- canton -->
+    <div>
+      <label for="canton" class="block text-sm font-medium text-gray-700">canton</label>
+      <input type="text" id="canton" [defaultValue]="datosAudiencia?.Canton" readonly
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+         />
+    </div>
+
+
+
+    <!-- Hora -->
+       <app-inputs
+    label="Hora"
+    type="time"
+    placeholder="Ingrese la hora"
+    [formGroup]="audienciaForm"
+    [control]="$any(audienciaForm.get('hora')!)"
+    >
+
+    <!-- Mensajes de error personalizados -->
+
+      <span *ngIf="audienciaForm.get('hora')?.errors?.['required'] && audienciaForm.get('hora')?.touched">La hora es requerida</span>
+
+
+  </app-inputs>
+
+
+   </div>
+
+         <app-inputs
+           label="se Instala la Audiencia de contestación prevista en"
+           type="text"
+           placeholder="Ej: Art 205 del Código de la Niñez y Adolescencia"
+           [formGroup]="audienciaForm"
+           [control]="$any(audienciaForm.get('instalacionAudiencia')!)"
+           >
+           <span *ngIf="audienciaForm.get('instalacionAudiencia')?.errors?.['required'] && audienciaForm.get('instalacionAudiencia')?.touched">Este campo es requerido</span>
+         </app-inputs>
+
+
+
+      <p>según la Avocatoria de Conocimiento N.-{{datosAudiencia?.codigoTramite}} De fecha {{datosAudiencia?.fechaCreado |date}}</p>
+      <p>dirige la presente audiencia la señor-a <select formControlName="dirigue" class="mt-1  inline-block rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none" name="" id=""
+        [ngClass]="{
+          ' border-1 border-red-500': audienciaForm.get('dirigue')?.invalid && audienciaForm.get('dirigue')?.touched
+        }">
+        <option value=""  disabled selected hidden >Seleccione...</option>
+        @for (item of miembrosPrincipales; track $index) {
+          <option value="{{item.nombres}} {{item.apellidos}}">{{item.nombres}} {{item.apellidos}}</option>
+        }
+      </select> miembro de la Junta Cantonal de Protección de Derechos.</p>
+      <div>
+        <p class="mt-4">Se realiza la Audiencia reservada establecida en LUGAR con
+        @for (afectado of participantesAfectados; track $index) {
+          <span class="font-bold">{{afectado.nombres}} {{afectado.apellidos}} , </span>
+
+        }
+        </p>
+
+      </div>
+</div>
+
+    </app-card-Form>
+
+<!-- particiantes de la  audiencia -->
+      <app-card-Form [titulo]="'Participantes'" [hidden]="currentTab!=1" [class]="((existeAudienciaPrueba && !isEditAudienciaActivate ) || (!isEditAudienciaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')">
+          <div class="bg-white rounded-xl shadow-md p-4 border">
+            <!-- Selector de tipo de participante -->
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700">Tipo de participante a agregar</label>
+              <select [(ngModel)]="tipoParticipante" name="tipoParticipante" [ngModelOptions]="{standalone: true}"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none">
+                <option value="">Seleccione</option>
+                <option value="persona">Persona</option>
+                <option value="institucion">Institución</option>
+                <option value="proyecto">Proyecto/Servicio</option>
+              </select>
+            </div>
+
+            <!-- Formulario único con campos dinámicos -->
+            <form *ngIf="tipoParticipante !== ''" [formGroup]="participantesForm" class="grid grid-cols-4 gap-4">
+              <div class="grid grid-cols-2 col-span-3 gap-1">
+
+                <!-- Campo específico de proyecto/servicio -->
+                <div *ngIf="tipoParticipante === 'proyecto'" class="col-span-2">
+                  <app-inputs
+                    label="Nombre del proyecto/servicio"
+                    type="text"
+                    placeholder="Ingrese nombre del proyecto"
+                    [formGroup]="participantesForm"
+                    [control]="$any(participantesForm.get('nombre_proyecto')!)">
+                    <span *ngIf="participantesForm.get('nombre_proyecto')?.errors?.['required']">El nombre del proyecto es requerido</span>
+                  </app-inputs>
+                </div>
+
+                <!-- Campos específicos de institución -->
+                <ng-container *ngIf="tipoParticipante === 'institucion'">
+                  <app-inputs
+                    label="Institución"
+                    type="text"
+                    placeholder="Ingrese institución"
+                    [formGroup]="participantesForm"
+                    [control]="$any(participantesForm.get('institucion')!)">
+                    <span *ngIf="participantesForm.get('institucion')?.errors?.['required']">La institución es requerida</span>
+                  </app-inputs>
+
+                  <app-inputs
+                    label="Cargo del representante"
+                    type="text"
+                    placeholder="Ingrese cargo"
+                    [formGroup]="participantesForm"
+                    [control]="$any(participantesForm.get('cargo')!)">
+                    <span *ngIf="participantesForm.get('cargo')?.errors?.['required']">El cargo es requerido</span>
+                  </app-inputs>
+                </ng-container>
+
+                <!-- Campos comunes -->
+                <app-inputs
+                  [label]="tipoParticipante === 'persona' ? 'Nombres' : 'Nombres del responsable'"
+                  type="text"
+                  placeholder="Ingrese nombres"
+                  [formGroup]="participantesForm"
+                  [control]="$any(participantesForm.get('nombres')!)">
+                  <span *ngIf="participantesForm.get('nombres')?.errors?.['required']">Los nombres son requeridos</span>
+                </app-inputs>
+
+                <app-inputs
+                  [label]="tipoParticipante === 'persona' ? 'Apellidos' : 'Apellidos del responsable'"
+                  type="text"
+                  placeholder="Ingrese apellidos"
+                  [formGroup]="participantesForm"
+                  [control]="$any(participantesForm.get('apellidos')!)">
+                  <span *ngIf="participantesForm.get('apellidos')?.errors?.['required']">Los apellidos son requeridos</span>
+                </app-inputs>
+
+                <app-inputs
+                  [label]="tipoParticipante === 'persona' ? 'Cédula' : 'Cédula del responsable'"
+                  type="text"
+                  placeholder="Ingrese cédula"
+                  [formGroup]="participantesForm"
+                  [control]="$any(participantesForm.get('cedula')!)">
+                  <span *ngIf="participantesForm.get('cedula')?.errors?.['required']">La cédula es requerida</span>
+                </app-inputs>
+
+                <!-- Selector de tipo específico solo para persona -->
+                <div *ngIf="tipoParticipante === 'persona'">
+                  <label class="block text-sm font-medium text-gray-700">Tipo</label>
+                  <select formControlName="tipoParticipante" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75">
+                    <option value="">Seleccione</option>
+                    <option value="Denunciante">Denunciante</option>
+                    <option value="Denunciado">Denunciado</option>
+                    <option value="Testigo">Testigo</option>
+
+                  </select>
+                </div>
+              </div>
+
+              <!-- Botones condicionales -->
+              <div class="ml-8 grid grid-cols-1 gap-1">
+                <div class="flex items-center gap-2">
+                  <app-button-submit
+                    type="button"
+                    [label]="modoEdicionParticipante ? 'Actualizar' : 'Agregar'"
+                    [color]="'submit'"
+                    [icon]="modoEdicionParticipante ? 'edit' : 'plus'"
+                    [disabled]="participantesForm.invalid || loadingBtnParticipante"
+                    [loading]="loadingBtnParticipante"
+                    [loadingText]="loadingBtnParticipanteMsg"
+                    (clicked)="modoEdicionParticipante ? actualizarParticipante() : onSubmitParticipante()">
+                  </app-button-submit>
+                </div>
+
+                <div class="flex items-center gap-2" *ngIf="modoEdicionParticipante">
+                  <app-button-submit
+                    label="Cancelar"
+                    type="button"
+                    color="cancelar"
+                    [disabled]="loadingBtnParticipante"
+                    [loading]="loadingBtnParticipante"
+                    [loadingText]="loadingBtnParticipanteMsg"
+                    (clicked)="cancelarEdicionParticipante()">
+                  </app-button-submit>
+                </div>
+              </div>
+            </form>
+
+      </div>
+
+      <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-500 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Participantes registrados</h3>
+         <app-tablaParticipantes
+      [encabezados]="['nombres','apellidos','Cedula','Tipo']"
+        [columnas]="['nombres','apellidos','cedula','tipoParticipante']"
+        [datos]="participantes"
+        [acciones]="true"
+        [mostrarEditar]="true"
+        [editar]="editarParticipante.bind(this)"
+        [eliminar]="eliminarParticipante.bind(this)"
+        (asistioChange)="onAsistioChange($event)"
+        (justificoChange)="onJustificoChange($event)"
+      >
+      </app-tablaParticipantes>
+      </div>
+
+    </app-card-Form>
+
+      <app-card-Form [titulo]="'Manifestaciones'" [hidden]="currentTab!=2" [class]="((existeAudienciaPrueba && !isEditAudienciaActivate ) || (!isEditAudienciaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')">
+
+        <div class="space-y-8">
+          <div class="bg-white rounded-xl shadow-md p-6 border flex flex-col   gap-4">
+
+            <div class="flex flex-col gap-4 mt-2">
+              <div class="flex items-center gap-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">¿Se ratifica en el informe?</label>
+                <div class="flex items-center gap-4"
+                [ngClass]="{
+          ' border-1 border-red-500': audienciaForm.get('seRatifica')?.invalid && audienciaForm.get('seRatifica')?.touched
+        }">
+                  <label class="flex items-center gap-1">
+                    <input type="radio" formControlName="seRatifica" value="si" class="accent-blue-600"
+                     />
+                    <span class="text-gray-700">Sí</span>
+                  </label>
+                  <label class="flex items-center gap-1">
+                    <input type="radio" formControlName="seRatifica" value="no" class="accent-blue-600" />
+                    <span class="text-gray-700">No</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Dejo sentado el contenido del mismo, que en la parte pertinente y fundamental indica: </label>
+                <textarea formControlName="indica" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                [ngClass]="{
+          ' border-1 border-red-500': audienciaForm.get('indica')?.invalid && audienciaForm.get('indica')?.touched
+        }" ></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Después de que puse este informe debo de manifestar lo siguiente: </label>
+                <textarea formControlName="manifiesta" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                [ngClass]="{
+          ' border-1 border-red-500': audienciaForm.get('manifiesta')?.invalid && audienciaForm.get('manifiesta')?.touched
+        }" ></textarea>
+              </div>
+            </div>
+
+
+
+
+          </div>
+          <div class="bg-white rounded-xl shadow-md p-6 border flex flex-col md:flex-row md:items-end gap-4">
+            <form [formGroup]="formManifestacion" class="flex flex-col w-full gap-4">
+              <div class="w-full md:w-1/3">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Se concede la palabra a</label>
+                <select formControlName="participanteIndex" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75">
+                  <option value="">Seleccione</option>
+                  <option *ngFor="let p of participantesNoAfectados" [value]="p.idx">{{p.nombres}} {{p.apellidos}}</option>
+                </select>
+              </div>
+              <div class="flex-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Manifiesta</label>
+                <textarea formControlName="manifiesta" rows="3" placeholder="Escriba aquí la intervención..." class="w-full  border border-dotted border-gray-300 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 "></textarea>
+              </div>
+              <div class="flex items-end">
+                <app-button-submit
+                  type="button"
+                  label="Agregar"
+                  color="submit"
+                  [disabled]="formManifestacion.invalid || loadingBtnParticipante "
+                  [loading]="loadingBtnParticipante"
+                  [loadingText]="loadingBtnParticipanteMsg"
+                  (clicked)="agregarManifestacionParticipante()">
+                </app-button-submit>
+              </div>
+            </form>
+          </div>
+          <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-500 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Manifestaciones registradas</h3>
+            <app-tablaEdit
+              [encabezados]="['Nombre','Manifestación']"
+              [columnas]="['nombreCompleto','manifiesta']"
+              [datos]="manifestacionesTabla"
+              [acciones]="true"
+              [mostrarEditar]="true"
+              [editar]="editarManifestacion.bind(this)"
+              [eliminar]="eliminarManifestacion.bind(this)"
+            >
+            </app-tablaEdit>
+          </div>
+        </div>
+
+      </app-card-Form>
+
+      <app-card-Form [titulo]="'Niño manifiesta'" [hidden]="currentTab!=2" [class]="((existeAudienciaPrueba && !isEditAudienciaActivate ) || (!isEditAudienciaActivate && editMode) ? ' opacity-45 bg bg-gray-50' : '')">
+        <div class="bg-white rounded-xl shadow-md p-4 border  ">
+        <p>Una vez escuchadas las versiones de las partes, se les pide que abandonen momentáneamente la sala para dar paso a la audiencia reservada con el adolescente </p>
+        <p class="font-bold">El niño-a-adolescente manifesta:</p>
+        <textarea
+          rows="6"
+          formControlName="afectadoManifiesta"
+          placeholder="Escriba aquí la intervención..."
+          class="w-full resize-none border border-dotted border-gray-300 px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 "
+          [ngClass]="{
+          ' border-1 border-red-500': audienciaForm.get('afectadoManifiesta')?.invalid && audienciaForm.get('afectadoManifiesta')?.touched
+        }"
+        ></textarea>
+</div>
+      </app-card-Form >
+
+      <app-card-Form [titulo]="'Conciliacion'" [hidden]="currentTab!=3">
+        <div class="bg-white rounded-xl shadow-md p-6 border">
+          <div class="space-y-6">
+            <!-- Radio buttons para determinar si hay conciliación -->
+            <div class="flex items-center gap-6">
+              <label class="block text-sm font-semibold text-gray-700 mb-1">¿Hay conciliación?</label>
+              <div class="flex items-center gap-4" [ngClass]="{
+                'border-1 border-red-500': audienciaForm.get('existeConciliacion')?.invalid && audienciaForm.get('existeConciliacion')?.touched
+              }">
+                <label class="flex items-center gap-1">
+                  <input type="radio" formControlName="existeConciliacion" value="si" class="accent-blue-600" />
+                  <span class="text-gray-700">Sí</span>
+                </label>
+                <label class="flex items-center gap-1">
+                  <input type="radio" formControlName="existeConciliacion" value="no" class="accent-blue-600" />
+                  <span class="text-gray-700">No</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Contenido condicional cuando hay conciliación -->
+            <div *ngIf="audienciaForm.get('existeConciliacion')?.value === 'si'" class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Detalles de la conciliación:</label>
+                <textarea
+                  formControlName="conciliacion"
+                  rows="4"
+                  placeholder="Describa los términos y condiciones de la conciliación..."
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Mensaje cuando no hay conciliación -->
+            <div *ngIf="audienciaForm.get('existeConciliacion')?.value === 'no'" class="bg-gray-50 p-4 rounded-md">
+              <p class="text-gray-600 italic">No se llegó a un acuerdo de conciliación entre las partes.</p>
+            </div>
+          </div>
+        </div>
+      </app-card-Form>
+      <!-- Sección del PDF con estados de carga y error -->
+      <div class="pdf-section" [hidden]="currentTab !== 4">
+        @if (pdfLoading) {
+          <div class="flex flex-col items-center justify-center py-12">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-yellow-600"></div>
+            <p class="mt-4 text-lg font-medium text-gray-600">Generando PDF...</p>
+          </div>
+        } @else if (pdfError) {
+          <div class="flex flex-col items-center justify-center py-12">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto text-center">
+              <svg class="w-12 h-12 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+              <h3 class="text-lg font-semibold text-red-800 mb-2">Error al generar PDF</h3>
+              <p class="text-red-600 mb-4">{{pdfError}}</p>
+              <button (click)="generarPdf()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+                Reintentar
+              </button>
+            </div>
+          </div>
+        } @else if (pdfSrc) {
+          <div class="pdf-container">
+            <iframe [src]="pdfSrc" width="100%" height="500px"></iframe>
+          </div>
+        } @else {
+          <div class="flex flex-col items-center justify-center py-12">
+            <div class="text-center text-gray-500">
+              <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <p class="text-lg font-medium">No hay PDF disponible</p>
+              <p class="text-sm mt-2">Genera el PDF para visualizar el documento</p>
+            </div>
+          </div>
+        }
+      </div>
+    </form>
+}
+
+
+
+
+
+
+
+

@@ -1,0 +1,828 @@
+<!-- Overlay transparente para PDF -->
+@if (pdfLoading) {
+  <div class="fixed inset-0 z-50"
+       style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+    <div class="flex items-center justify-center h-full">
+      <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+        <div class="flex flex-col items-center space-y-3">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+          <p class="text-sm font-medium text-gray-700">Generando PDF...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Overlay transparente para operaciones principales -->
+@if (loading) {
+  <div class="fixed inset-0 z-50"
+       style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+    <div class="flex items-center justify-center h-full">
+      <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+        <div class="flex flex-col items-center space-y-3">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+          <p class="text-sm font-medium text-gray-700">{{ loadingMessage }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="pl-2 py-2 mb-1 flex items-center gap-2">
+  <a
+    [routerLink]="[`../../../fases/${denunciaId}`]"
+
+      class=" px-3 py-1 font-medium rounded-xl  text-base text-left leading-tight transition-colors duration-200 flex items-center justify-center bg-gray-500 text-white hover:bg-gray-600  focus:ring-2 focus:ring-gray-500"
+    >
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"  class=" size-5 ">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+        </svg>
+
+    </a>
+  <h3 class="text-2xl font-bold">Audiencia de pruebas</h3>
+
+</div>
+<hr class="border-yellow-300 border-1" />
+<!--tabs-->
+<app-nav-formulario
+  [tabs]="tabsConfig"
+  [actions]="actionsConfig"
+  [currentTab]="currentTab"
+  (tabChanged)="cambiarTab($event)"
+  (actionClicked)="handleAction($event)"
+></app-nav-formulario>
+
+
+  <form [formGroup]="audienciaPruebaForm" class="bg-gray-50 b p-4 shadow-lg border-t-1 border-t-blue-300 overflow-y-scroll h-[calc(100vh-8rem)]" >
+  <div [hidden]="currentTab!=0">
+    <app-card-Form [titulo]="'Inicio'" >
+      <div class="bg-white rounded-xl shadow-md p-4 border  ">
+        <div class="grid grid-cols-3 md:grid-cols-3 gap-6 mb-4">
+        <!-- Fecha -->
+    <div>
+      <label for="fecha" class="block text-sm font-medium text-gray-700">Fecha</label>
+      <input type="date" id="fecha" name="fecha" formControlName="fecha"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75" />
+    </div>
+
+    <!-- canton -->
+    <div>
+      <label for="canton" class="block text-sm font-medium text-gray-700">canton</label>
+      <input type="text" id="canton" [defaultValue]="datosAudienciaPrueba?.Canton" readonly
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75" />
+    </div>
+
+
+
+    <!-- Hora -->
+    <div>
+      <label for="hora" class="block text-sm font-medium text-gray-700">Hora</label>
+      <input type="time" id="hora" name="hora" formControlName="hora"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75" />
+    </div>
+
+
+   </div>
+   <div class="flex flex-wrap items-center gap-2 mt-2">
+
+  <app-inputs
+    label="se Instala la Audiencia de contestación prevista en"
+    type="text"
+    placeholder="Ej: Art 205 del Código de la Niñez y Adolescencia"
+    [formGroup]="audienciaPruebaForm"
+    [control]="$any(audienciaPruebaForm.get('instalacionAudiencia')!)"
+    >
+    <span *ngIf="audienciaPruebaForm.get('instalacionAudiencia')?.errors?.['required'] && audienciaPruebaForm.get('instalacionAudiencia')?.touched">Este campo es requerido</span>
+  </app-inputs>
+
+</div>
+
+      </div>
+
+
+
+
+
+
+    </app-card-Form>
+    <app-card-Form [titulo]="'Participantes'">
+      <div class="bg-white rounded-xl shadow-md p-4 border">
+
+        <form [formGroup]="participantesForm" class="grid grid-cols-4  gap-4">
+          <div class="grid grid-cols-2 col-span-3 gap-1">
+             <app-inputs
+          label="Nombres"
+          type="text"
+          placeholder="Ingrese los nombres"
+          [formGroup]="participantesForm"
+          [control]="$any(participantesForm.get('nombres')!)"
+        >
+        </app-inputs>
+
+        <app-inputs
+          label="Apellidos"
+          type="text"
+          placeholder="Ingrese los apellidos"
+          [formGroup]="participantesForm"
+          [control]="$any(participantesForm.get('apellidos')!)"
+        >
+        </app-inputs>
+
+        <app-inputs
+          label="Cedula"
+          type="text"
+          placeholder="Ingrese la cédula"
+          [formGroup]="participantesForm"
+          [control]="$any(participantesForm.get('cedula')!)"
+        >
+        </app-inputs>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Tipo</label>
+          <select formControlName="tipoParticipante" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75">
+            <option value="">Seleccione</option>
+            <option value="Denunciante">Denunciante</option>
+            <option value="Denunciado">Denunciado</option>
+            <option value="Testigo">Testigo</option>
+            <option value="Abogado">Abogado</option>
+
+          </select>
+        </div>
+
+          </div>
+           <!-- Botones condicionales -->
+        <div class="ml-8 grid grid-cols-1 gap-1">
+          <!-- Botón principal: Agregar o Actualizar según el modo -->
+          <!-- Loader overlay para el botón -->
+          <app-button-submit
+            type="button"
+            [label]="isActivateModoEdicionParticipante ? 'Actualizar' : 'Agregar'"
+            [color]="isActivateModoEdicionParticipante ? 'afirmar' : 'submit'"
+            [icon]="isActivateModoEdicionParticipante ? 'edit' : 'plus'"
+            [disabled]="loadingBtnParticipante"
+            [loading]="loadingBtnParticipante"
+            [loadingText]="loadingBtnParticipanteMsg"
+            (clicked)="isActivateModoEdicionParticipante ? actualizarParticipante() : onSubmitParticipante()">
+          </app-button-submit>
+
+          <!-- Botón Cancelar: Solo visible en modo edición -->
+          <app-button-submit
+            *ngIf="isActivateModoEdicionParticipante"
+            label="Cancelar"
+            type="button"
+            color="cancelar"
+            [disabled]="loadingBtnParticipante"
+            [loading]="loadingBtnParticipante"
+            [loadingText]="loadingBtnParticipanteMsg"
+            (clicked)="cancelarEdicionParticipante()">
+          </app-button-submit>
+        </div>
+
+
+      </form>
+
+      </div>
+      <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-500 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Participantes registrados</h3>
+       <app-tablaEdit
+      [encabezados]="['nombres','apellidos','Cedula','Tipo']"
+        [columnas]="['nombres','apellidos','cedula','tipoParticipante']"
+        [datos]="participantesTabla"
+        [acciones]="true"
+        [mostrarEditar]="true"
+        [editar]="editarParticipante.bind(this)"
+        [eliminar]="eliminarParticipante.bind(this)"
+      >
+      </app-tablaEdit>
+      </div>
+
+
+
+
+    </app-card-Form>
+  </div>
+
+  <div [hidden]="currentTab!=1">
+
+    <app-card-Form [titulo]="'Pruebas '">
+      <form [formGroup]="pruebasForm">
+         <div class="bg-white rounded-xl shadow-md p-4 border  ">
+
+<div class="space-y-4">
+      <!-- Artículo - Arriba -->
+      <div>
+        <app-inputs
+          label="En cumplimiento a lo que determina la Constitución de la República Art."
+          type="text"
+          placeholder="77,78,etc"
+          [formGroup]="audienciaPruebaForm"
+          [control]="$any(audienciaPruebaForm.get('articulo')!)"
+        ></app-inputs>
+      </div>
+
+      <!-- Participante y Parte - Lado a lado -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Se recepta la intervención de la Abogada</label>
+          <select
+            formControlName="participanteIndex"
+            class="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none px-3 py-2"
+          >
+            <option value="" disabled>Seleccionar abogado</option>
+            @for(participante of participantesArray.controls; track $index) {
+              @if(participante.get('tipoParticipante')?.value === 'Abogado') {
+                <option [value]="$index">
+                  {{participante.get('nombres')?.value}} {{participante.get('apellidos')?.value}}
+                </option>
+              }
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">en representación de la parte</label>
+          <select
+            formControlName="parte"
+            class="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none px-3 py-2"
+          >
+            <option value="">Seleccione parte</option>
+            <option value="Denunciante">Denunciante</option>
+            <option value="Denunciado">Denunciado</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pruebas - Abajo -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">quien manifiesta que las pruebas testimoniales son:</label>
+        <textarea
+          formControlName="pruebas"
+          placeholder="Describa las pruebas testimoniales aquí..."
+          rows="4"
+          class="w-full border border-gray-300 rounded-md px-4 py-2  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        ></textarea>
+      </div>
+
+      <!-- Archivos de pruebas - Solo para abogados (patrón anexar_seguimiento) -->
+      @if(pruebasForm.get('participanteIndex')?.value !== '' &&
+          pruebasForm.get('participanteIndex')?.value !== null &&
+          participantesArray.at(pruebasForm.get('participanteIndex')?.value || -1).get('tipoParticipante')?.value === 'Abogado') {
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Archivo de prueba (solo uno por abogado):
+          </label>
+
+          <!-- Si no hay archivo seleccionado -->
+          @if(!getParticipanteArchivo(pruebasForm.get('participanteIndex')?.value || -1)) {
+            <div class="flex items-center space-x-3">
+              <input
+                type="file"
+                #fileInput
+                class="hidden"
+                (change)="onFileSelected($event)"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+
+              <button
+                type="button"
+                (click)="fileInput.click()"
+                class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center space-x-2">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Seleccionar archivo</span>
+              </button>
+
+              <span class="text-xs text-gray-500">PDF, JPG, PNG, DOC, DOCX hasta 10MB</span>
+            </div>
+          }
+
+          <!-- Si hay archivo seleccionado -->
+          @else {
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg border">
+              <div class="flex items-center space-x-3">
+                <svg class="h-8 w-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-gray-900">{{getParticipanteArchivo(pruebasForm.get('participanteIndex')?.value || -1)?.name}}</p>
+                  <p class="text-xs text-gray-500">{{((getParticipanteArchivo(pruebasForm.get('participanteIndex')?.value || -1)?.size || 0) / 1024 / 1024).toFixed(2)}} MB</p>
+                </div>
+              </div>
+              <button type="button"
+                      (click)="removeFile(pruebasForm.get('participanteIndex')?.value || -1)"
+                      class="text-red-500 hover:text-red-700 p-1 rounded">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          }
+        </div>
+      }
+</div>
+
+  <div class="flex items-end gap-2">
+          <!-- Botón principal: Agregar o Actualizar según el modo -->
+          <app-button-submit
+            type="button"
+            [label]="modoEdicionPruebas ? 'Actualizar' : 'Agregar'"
+            [color]="'submit' "
+            [icon]="modoEdicionPruebas ? 'edit' : 'plus'"
+            (clicked)="agregarPruebasParticipante()">
+          </app-button-submit>
+
+          <!-- Botón Cancelar: Solo visible en modo edición -->
+          <app-button-submit
+            *ngIf="modoEdicionPruebas"
+            label="Cancelar"
+            type="button"
+            color="cancelar"
+            (clicked)="cancelarEdicionPruebas()">
+          </app-button-submit>
+        </div>
+</div>
+                   </form>
+      <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-700 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Manifestaciones registradas</h3>
+            <app-tablapruebas
+              [encabezados]="['abogado','parte','pruebas','archivos']"
+              [columnas]="['nombreCompleto','parte','pruebas','archivos']"
+              [datos]="pruebasTabla"
+              [acciones]="true"
+              [mostrarEditar]="true"
+              [editar]="editarPruebas.bind(this)"
+              [eliminar]="eliminarPruebas.bind(this)"
+              (archivoDescarga)="descargarArchivoPrueba($event.codigoTramite, $event.nombreArchivo)"
+            >
+            </app-tablapruebas>
+          </div>
+    </app-card-Form>
+  </div>
+
+<!-- Testimonios -->
+  <div [hidden]="currentTab!=2" >
+    <app-card-Form [titulo]="'Testimonios '">
+          <div class="bg-white rounded-xl shadow-md p-6 border flex flex-col md:flex-row md:items-end gap-4">
+            <form [formGroup]="testimoniosForm" class="flex flex-col w-full gap-4">
+              <div class="w-full md:w-1/3 flex gap-2 items-end">
+                <div class="flex-1">
+                  <label class="block text-sm font-semibold text-gray-700 mb-1">Se concede la palabra a</label>
+                  <select formControlName="participanteIndex" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none">
+                    <option value="">Seleccione</option>
+                    <option *ngFor="let p of participantesNoAfectados" [value]="p.idx">{{p.nombres}} {{p.apellidos}}</option>
+                  </select>
+                </div>
+                <div class="flex-1">
+                  <label class="block text-sm font-semibold text-gray-700 mb-1">Parte</label>
+                  <select formControlName="parte" class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none">
+                    <option value="">Seleccione parte</option>
+                    <option value="Denunciante">Denunciante</option>
+                    <option value="Denunciado">Denunciado</option>
+
+                  </select>
+                </div>
+              </div>
+              <div class="flex-1">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Manifiesta</label>
+                <textarea formControlName="testimonio" rows="3" placeholder="Escriba aquí la intervención..." class="w-full  border border-gray-300 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 "></textarea>
+              </div>
+              <div class="flex items-end gap-2">
+                <!-- Botón principal: Agregar o Actualizar según el modo -->
+                <app-button-submit
+                  type="button"
+                  [label]="modoEdicionTestimonios ? 'Actualizar' : 'Agregar'"
+                  [color]="'submit' "
+                  [icon]="modoEdicionTestimonios ? 'edit' : 'plus'"
+                  (clicked)="agregarTestimoniosParticipante()">
+                </app-button-submit>
+
+                <!-- Botón Cancelar: Solo visible en modo edición -->
+                <app-button-submit
+                  *ngIf="modoEdicionTestimonios"
+                  label="Cancelar"
+                  type="button"
+                  color="cancelar"
+                  (clicked)="cancelarEdicionTestimonios()">
+                </app-button-submit>
+              </div>
+            </form>
+          </div>
+          <div class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2">
+            <h3 class="font-bold mb-4 text-blue-700 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Manifestaciones registradas</h3>
+            <app-tablaEdit
+              [encabezados]="['Nombre','testimonio']"
+              [columnas]="['nombreCompleto','testimonio']"
+              [datos]="testimoniosTabla"
+              [acciones]="true"
+              [mostrarEditar]="true"
+              [editar]="editarTestimonios.bind(this)"
+              [eliminar]="eliminarTestimonios.bind(this)"
+            >
+            </app-tablaEdit>
+          </div>
+
+
+
+    </app-card-Form>
+
+  </div>
+
+  <!-- Audiencia reservada -->
+  <div [hidden]="currentTab!=3" >
+
+    <app-card-Form [titulo]="'Audiencia'">
+      <div class=" text-gray-800 text-justify leading-relaxed">
+  <!-- Párrafo formal -->
+  <p class="mb-4">
+    Una vez escuchadas las versiones de las partes, y receptadas todas las pruebas;
+     se les pide que abandonen momentáneamente la sala para dar paso
+      a la audiencia reservada con el adolescente
+
+    @for (afectado of participantesAfectados; track $index) {
+      <span class="font-bold ">{{afectado.nombres}} {{afectado.apellidos}}</span>
+    }
+
+    Quién indica:
+  </p>
+
+
+  <!-- Input para escribir las pruebas -->
+  <textarea
+    type="text"
+    placeholder="Describa las pruebas testimoniales aquí..."
+    formControlName="afectadoManifiesta"
+    class="w-full border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+  ></textarea>
+</div>
+
+    </app-card-Form>
+
+  </div>
+  <div [hidden]="currentTab!=4" >
+     <app-card-Form [titulo]="'Vulneraciones'">
+      <form  [formGroup]="vulneracionesIdentificadasForm" class="bg-white rounded-xl shadow-md p-4 border  " >
+  <!-- Párrafo formal -->
+  <p class="mb-4">
+     Se trata de una vulneración:</p>
+      <!-- Selector de afectados -->
+           <div class="grid grid-cols-3 gap-2">
+            <div class="h-full">
+            <label
+              for="afectados"
+              class="block text-sm font-medium text-gray-700 "
+              >Seleccionar afectado</label
+            >
+            <select
+              (change)="vulnercionIdentificada($event)"
+              id="afectados"
+              formControlName="idAfectado"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none"
+            >
+              <option value=""  disabled selected hidden >Seleccione...</option>
+              @for (item of afectados; track $index) {
+              <option [value]="item.id">{{ item.nombres }}</option>
+              }
+            </select>
+
+            <div>
+            <label
+              for="medida"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              medida</label
+            >
+            <input
+              type="text"
+              [readonly]="true"
+              formControlName="vulneracion"
+              id="vulneracion"
+              name="vulneracion"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="vulneracion"
+            />
+          </div>
+
+          <div>
+            <label
+              for="detalles"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Observaciones</label
+            >
+            <textarea
+              id="detalles"
+              formControlName="detalles"
+              name="detalles"
+              rows="3"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="Escriba sus observaciones..."
+            ></textarea>
+          </div>
+
+          </div>
+
+
+
+          <!-- Lista de vulneraciones -->
+          <div class=" col-span-2 h-48 overflow-y-auto scrollbar-hide my-4  rounded-xl p-1 ring-1 ring-blue-200">
+
+              <div class="space-y-3">
+                <div
+                  *ngFor="let v of vulneraciones"
+                  class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 cursor-pointer flex items-start"
+                >
+                  <div class="flex items-center h-5">
+                    <input
+                      type="radio"
+                      [value]="v.id"
+                      [formControlName]="'idVulneracion'"
+                      [id]="'medida-' + v.id"
+                      class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                  </div>
+                  <div class="ml-3">
+                    <label
+                      [for]="'medida-' + v.id"
+                      class="text-sm text-gray-700"
+                    >
+                      {{ v.vulneracion }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+
+
+          </div>
+
+           </div>
+          <div class="flex gap-2 mt-2">
+            <!-- Botón principal: Agregar o Actualizar según el modo -->
+            <app-button-submit
+              type="button"
+              [label]="modoEdicionVulneraciones ? 'Actualizar' : 'Agregar'"
+              [color]="'submit' "
+              [icon]="modoEdicionVulneraciones ? 'edit' : 'plus'"
+              (clicked)="modoEdicionVulneraciones ? actualizarVulneracionIdentificada() : agregarVulneracionIdentificada()">
+            </app-button-submit>
+
+            <!-- Botón Cancelar: Solo visible en modo edición -->
+            <app-button-submit
+              *ngIf="modoEdicionVulneraciones"
+              label="Cancelar"
+              type="button"
+              color="cancelar"
+              (clicked)="cancelarEdicionVulneraciones()">
+            </app-button-submit>
+          </div>
+
+</form>
+<div
+          class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2"
+        >
+        <h3 class="font-bold mb-4 text-blue-700 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Vulneraciones registradas</h3>
+          <app-tablaEdit
+            [encabezados]="['Afectado','vulneracion','detalles']"
+            [columnas]="['nombres', 'vulneracion', 'detalles']"
+            [datos]="vulneracionesIdentificadas"
+             [acciones]="true"
+             [mostrarEditar]="true"
+            [eliminar]="eliminarVulneracionIdentificada.bind(this)"
+            [editar]="SeleccionarParaEditarVulneracion.bind(this)"
+          ></app-tablaEdit>
+        </div>
+
+    </app-card-Form>
+
+    <app-card-Form [titulo]="'Medidas'">
+
+  <!-- Párrafo formal -->
+ <!-- Formulario para agregar medida -->
+        <form [formGroup]="medidasDefinitivasForm" class="bg-white rounded-xl shadow-md p-4 border  ">
+          <p >
+    Se establecen las siguientes medidas de protección:
+</p>
+          <!-- Selector de afectados -->
+           <div class="grid grid-cols-3 gap-2">
+            <div class="h-full">
+            <label
+              for="afectados"
+              class="block text-sm font-medium text-gray-700 "
+              >Seleccionar afectado</label
+            >
+            <select
+              (change)="medidasDefinitivas($event)"
+              id="afectados"
+              formControlName="idAfectado"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none"
+            >
+              <option value=""  disabled selected hidden >Seleccione...</option>
+              @for (item of afectados; track $index) {
+              <option [value]="item.id">{{ item.nombres }}</option>
+              }
+            </select>
+
+            <div>
+            <label
+              for="medida"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              medida</label
+            >
+            <input
+              type="text"
+              [readonly]="true"
+              formControlName="medida"
+              id="medida"
+              name="medida"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="medida"
+            />
+          </div>
+          <div>
+            <label
+              for="periodo"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Por periodo</label
+            >
+            <input
+              type="text"
+              formControlName="periodo"
+              id="periodo"
+              name="periodo"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="Ej: Julio - Septiembre"
+            />
+          </div>
+          <div>
+            <label
+              for="observaciones"
+              class="block text-sm font-medium text-gray-700 mb-1"
+              >Observaciones</label
+            >
+            <textarea
+              id="observaciones"
+              formControlName="observaciones"
+              name="observaciones"
+              rows="3"
+              class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none placeholder-gray-400 placeholder-opacity-75"
+              placeholder="Escriba sus observaciones..."
+            ></textarea>
+          </div>
+
+          </div>
+
+          <!-- Tabla de medidas -->
+          <!-- Tabla de medidas emergentes -->
+
+          <!-- Lista de medidas con filtro por cuerpo legal -->
+          <div class="flex col-span-2 my-4 gap-2 h-60 flex-col">
+
+            <!-- Selector de Cuerpo Legal para filtro -->
+            <div class="flex items-center gap-2 mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-500 flex-shrink-0">
+                <path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z" />
+              </svg>
+
+              <select
+                formControlName="cuerpoLegalFiltro"
+                class="flex-1 text-sm py-1.5 px-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:border-2 focus:outline-none"
+              >
+                <option value="">Todos los cuerpos legales</option>
+                <option *ngFor="let cuerpoLegal of cuerposLegalesDisponibles" [value]="cuerpoLegal">
+                  {{ cuerpoLegal }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Información del filtro activo -->
+            <div *ngIf="medidasDefinitivasForm.get('cuerpoLegalFiltro')?.value" class="mb-3 p-2 bg-blue-50 rounded-lg">
+              <p class="text-xs text-blue-600">
+                <i class="fas fa-filter"></i>
+                Mostrando medidas de:
+                <strong>{{ getNombreCuerpoLegalSeleccionado() }}</strong>
+              </p>
+            </div>
+
+            <!-- Lista de medidas filtradas -->
+            <div class="bg-white ring-1 ring-blue-200 rounded-lg shadow-md pt-0 p-1 overflow-auto flex-1">
+              <h3 class="bg-white sticky top-0 text-lg font-semibold text-gray-800 mb-1 h-8">
+                Medidas Disponibles
+              </h3>
+
+              <div class="space-y-3" *ngIf="medidasFiltradas.length > 0; else noMedidas">
+                <div
+                  *ngFor="let medida of medidasFiltradas"
+                  class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 cursor-pointer flex items-start"
+                >
+                  <div class="flex items-center h-5">
+                    <input
+                      type="radio"
+                      [value]="medida.id"
+                      [formControlName]="'idMedida'"
+                      [id]="'medida-' + medida.id"
+                      class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                  </div>
+                  <div class="ml-3">
+                    <label
+                      [for]="'medida-' + medida.id"
+                      class="text-sm text-gray-700 cursor-pointer"
+                    >
+                      <strong>{{ medida.medida }}</strong>
+                      <br>
+                      <small class="text-gray-500">{{ medida.cuerpoLegal }}</small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <ng-template #noMedidas>
+                <div class="text-center py-4 text-gray-500">
+                  <p>No hay medidas disponibles para el filtro seleccionado</p>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+
+           </div>
+          <div class="flex gap-2 mt-2">
+            <!-- Botón principal: Agregar o Actualizar según el modo -->
+            <app-button-submit
+              type="button"
+              [label]="editMedidasMode ? 'Actualizar' : 'Agregar'"
+              [color]="'submit' "
+              [icon]="editMedidasMode ? 'edit' : 'plus'"
+              (clicked)="editMedidasMode ? actualizarMedida() : agregarMedida(medidasDefinitivasForm)">
+            </app-button-submit>
+
+            <!-- Botón Cancelar: Solo visible en modo edición -->
+
+            <app-button-submit
+              *ngIf="editMedidasMode"
+              label="Cancelar"
+              type="button"
+              color="cancelar"
+              (clicked)="cancelarEdicionMedidas()"
+              >
+            </app-button-submit>
+          </div>
+        </form>
+
+<div
+
+          class="bg-gray-50 rounded-xl shadow-inner p-4 border mt-2"
+        >
+        <h3 class="font-bold mb-4 text-blue-700 text-lg flex items-center gap-2"><span class="material-icons text-blue-400">list_alt</span> Medidas registradas</h3>
+          <app-tablaEdit
+            [encabezados]="['ID', 'Medida ', 'Periodo', 'Observaciones']"
+            [columnas]="['idMedida', 'medida', 'periodo', 'observaciones']"
+            [datos]="medidasDefinitivasArray"
+            [acciones]="true"
+            [mostrarEditar]="true"
+            [eliminar]="eliminarMedida.bind(this)"
+            [editar]="SeleccionarParaEditar.bind(this)"
+          ></app-tablaEdit>
+        </div>
+    </app-card-Form>
+
+
+  </div>
+
+  <!-- Sección PDF con loading -->
+  <div [hidden]="currentTab !== 5" class="pdf-section">
+    @if (pdfLoading) {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-yellow-600"></div>
+        <p class="mt-4 text-lg font-medium text-gray-600">Generando PDF...</p>
+      </div>
+    } @else if (pdfError) {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto text-center">
+          <svg class="w-12 h-12 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16c-.77.833.192 2.5 1.732 2.5z"></path>
+          </svg>
+          <h3 class="text-lg font-semibold text-red-800 mb-2">Error al generar PDF</h3>
+          <p class="text-red-600 mb-4">No se pudo generar el documento</p>
+          <button (click)="retryGenerarPdf()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    } @else if (pdfSrc) {
+      <div class="pdf-container">
+        <iframe [src]="pdfSrc" width="100%" height="500px"></iframe>
+      </div>
+    } @else {
+      <div class="flex flex-col items-center justify-center py-12">
+        <div class="text-center text-gray-500">
+          <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <p class="text-lg font-medium">No hay PDF disponible</p>
+          <p class="text-sm mt-2">Genera el PDF para visualizar el documento</p>
+        </div>
+      </div>
+    }
+  </div>
+</form>
+

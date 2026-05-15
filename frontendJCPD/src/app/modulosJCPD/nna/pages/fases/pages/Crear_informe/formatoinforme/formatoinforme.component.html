@@ -1,0 +1,129 @@
+<!-- Overlay loader for save and PDF generation -->
+@if (pdfLoading || loading) {
+  <div class="fixed inset-0 z-50"
+       style="backdrop-filter: blur(3px); background-color: rgba(255, 255, 255, 0.3);">
+    <div class="flex items-center justify-center h-full">
+      <div class="bg-white bg-opacity-90 backdrop-blur-md rounded-lg p-6 border shadow-xl">
+        <div class="flex flex-col items-center space-y-3">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600"></div>
+          <p class="text-sm font-medium text-gray-700">{{ loadingMessage }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+<div class="pl-2 py-2 mb-1 flex items-center gap-2">
+  <a
+    [routerLink]="editMode ? [`../../../${denunciaId}`] : [`../../${denunciaId}`]"
+
+      class=" px-3 py-1 font-medium rounded-xl  text-base text-left leading-tight transition-colors duration-200 flex items-center justify-center bg-gray-500 text-white hover:bg-gray-600  focus:ring-2 focus:ring-gray-500"
+    >
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"  class=" size-5 ">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+        </svg>
+
+    </a>
+  <h3 class="text-2xl font-bold">Informes</h3>
+
+</div>
+  <!-----------------------tabs----------------------->
+  <app-nav-formulario
+  [tabs]="tabsConfig"
+  [actions]="actionsConfig"
+  [currentTab]="currentTab"
+  (tabChanged)="cambiarTab($event)"
+  (actionClicked)="handleAction($event)"
+></app-nav-formulario>
+
+<hr class="border-yellow-300 border-1" />
+
+ <div class="bg-gray-50 b p-4 shadow-lg overflow-y-scroll h-[calc(100vh-8rem)]">
+
+
+  <app-card-Form [hidden]=" currentTab!=0" [titulo]="'Crear Informe'"  >
+    <form [formGroup]="informeForm" >
+      <p>Trámite Administrativo N° <span class="font-bold">{{informeForm.get('codigoTramite')?.value}}</span></p>
+      <p class="font-bold">{{ fechaHoraActual | date:'dd' }} de {{ fechaHoraActual | date:'MMMM':'':'es' }} del {{ fechaHoraActual | date:'yyyy' }}</p>
+
+      <div class="w-50">
+        <app-inputs
+          label="Oficio N°"
+          type="text"
+          placeholder="Número de Oficio"
+          [formGroup]="informeForm"
+          [control]="$any(informeForm.get('numeroOficio')!)"
+        >
+          <span *ngIf="informeForm.get('numeroOficio')?.errors?.['required']">El número de oficio es requerido</span>
+        </app-inputs>
+      </div>
+
+      <div class="w-100 my-4">
+        <app-inputs
+          label="señor/"
+          type="text"
+          placeholder="Ingrese el nombre del informe"
+          [formGroup]="informeForm"
+          [control]="$any(informeForm.get('nombre')!)"
+        >
+          <span *ngIf="informeForm.get('nombre')?.errors?.['required']">El nombre del informe es requerido</span>
+        </app-inputs>
+      </div>
+
+
+      <div class="w-100">
+        <app-inputs
+          label="cargo/institucion"
+          type="text"
+          placeholder="Ingrese a quién va dirigido el informe"
+          [formGroup]="informeForm"
+          [control]="$any(informeForm.get('dirigidoA')!)"
+        >
+          <span *ngIf="informeForm.get('dirigidoA')?.errors?.['required']">Este campo es requerido</span>
+        </app-inputs>
+      </div>
+
+
+
+      <p>Por medio del presente le hacemos conocer las medidas de protección dispuestas en la AVOCATORIA DE CONOCIMIENTO, de fecha 18 de noviembre del 2025 para el presente trámite, misma que se transcribe a continuación:</p>
+
+      <div class="w-full my-4">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Transcripción del Informe</label>
+        <quill-editor
+          formControlName="transcripcion"
+          [modules]="quillConfig"
+          placeholder="Ingrese la transcripción completa del informe"
+          class="w-full bg-white border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500"
+          style="min-height: 200px;"
+        ></quill-editor>
+        <span *ngIf="informeForm.get('transcripcion')?.errors?.['required']" class="text-red-500 text-sm mt-1 block">La transcripción es requerida</span>
+      </div>
+
+
+    </form>
+
+  </app-card-Form>
+
+  <!-- Sección PDF -->
+  <div class="pdf-container relative" [hidden]="currentTab !== 1">
+    @if (pdfError) {
+      <div class="error-container bg-red-50 p-6 rounded-lg border border-red-200 text-center space-y-4">
+        <div class="text-red-600">
+          <i class="fas fa-exclamation-circle text-2xl mb-2"></i>
+          <p class="font-medium">Error al generar el PDF</p>
+          <p class="text-sm text-red-500">Ha ocurrido un error al generar el documento</p>
+        </div>
+        <button
+          type="button"
+          (click)="retryGenerarPdf()"
+          class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+        >
+          Reintentar
+        </button>
+      </div>
+    } @else if (pdfSrc) {
+      <iframe [src]="pdfSrc" width="100%" height="500px" class="border border-gray-300 rounded-lg"></iframe>
+    }
+  </div>
+
+</div>
+
